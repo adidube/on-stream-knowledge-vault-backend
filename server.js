@@ -47,17 +47,14 @@ app.use('/api/backup', backupRoutes);
 // Global Error Handler Middleware
 app.use(errorHandler);
 
-// Connect to database and start server
-const startServer = async () => {
-  try {
-    await connectDB();
-    app.listen(PORT, () => {
-      console.log(`🚀 Server running on port ${PORT}`);
-    });
-  } catch (error) {
-    console.error('❌ Failed to start server:', error.message);
-    process.exit(1);
-  }
-};
+// Connect to database
+connectDB();
 
-startServer();
+// Only listen locally, export app for Vercel serverless environment
+if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Server running locally on port ${PORT}`);
+  });
+}
+
+module.exports = app;
